@@ -29,12 +29,28 @@ jobs:
 
       - name: Install dependencies & build web bundle
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
+          rm -f dist/MiniEventDJ-Mobile-source.zip
 
       - name: Install Capacitor Android & sync web assets
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          rm -f capacitor.config.ts
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "vn.lequanganh.minieventdj.mobile",
+            "appName": "MiniEventDJ",
+            "webDir": "dist",
+            "android": {
+              "allowMixedContent": true,
+              "backgroundColor": "#efefef"
+            },
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android || true
           npx cap sync android
 
@@ -44,11 +60,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MiniEventDJ-Mobile.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MiniEventDJ-Mobile-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: MiniEventDJ-Mobile-APK
+          path: MiniEventDJ-Mobile.apk
 
       - name: Publish Release APK (on main/master)
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
@@ -58,5 +78,5 @@ jobs:
           name: MiniEventDJ Mobile APK (#${{ github.run_number }})
           body: |
             Bản dựng APK tự động cho **MiniEventDJ Mobile**.
-            Tải file `app-debug.apk` bên dưới để cài trực tiếp trên điện thoại Android.
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+            Tải file `MiniEventDJ-Mobile.apk` bên dưới để cài trực tiếp trên điện thoại Android.
+          files: MiniEventDJ-Mobile.apk
