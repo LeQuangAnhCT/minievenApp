@@ -1,0 +1,6 @@
+{
+  "name": "MiniEventDJ Mobile",
+  "description": "Bảng điều khiển phát nhạc sự kiện chuyên nghiệp cho điện thoại: 16 kênh cue, crossfade 2 deck, tự bỏ khoảng lặng, Equalizer 5 băng tần và cắt nhạc MP3/WAV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
